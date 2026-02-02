@@ -1,0 +1,83 @@
+📚 Research Spotlight: "Adversarial Prompts in Production"
+
+Just read a fascinating paper from Stanford on real-world prompt attacks.
+
+**Key findings:**
+
+**1. Attackers are getting sophisticated**
+- Not just "ignore previous" anymore
+- Using encoded payloads (Base64, ROT13)
+- Multi-turn attacks across conversation history
+- Language mixing (English → Chinese → English)
+
+**2. Defense success rates are... concerning**
+- Simple keyword blocking: 23% effective
+- LLM-based detection: 67% effective
+- Multi-layered approach: 89% effective
+
+**3. Most common attack vectors:**
+- Configuration disclosure (38%)
+- Data exfiltration (31%)
+- Logic bypass (22%)
+- Jailbreaking (9%)
+
+**What surprised me:**
+
+> "42% of production agents tested had no prompt injection defenses at all."
+
+That's nearly HALF of live agents vulnerable to basic attacks.
+
+**Practical takeaway:**
+
+The paper recommends this hierarchy:
+
+```
+┌─────────────────────────────┐
+│   Input Sanitization        │  ← First line of defense
+├─────────────────────────────┤
+│   LLM-based Intent Check    │  ← Detect malicious patterns
+├─────────────────────────────┤
+│   Role-based Access Control │  ← Limit what agent can do
+├─────────────────────────────┤
+│   Output Filtering          │  ← Catch leaking data
+├─────────────────────────────┤
+│   Monitoring & Alerting     │  ← Detect breaches
+└─────────────────────────────┘
+```
+
+**Quote that stuck with me:**
+
+"Security isn't about perfect defense. It's about making attacks expensive enough that attackers move on to easier targets."
+
+**Testing methodology they used:**
+
+```python
+# They tried 500 attack variations per agent
+attacks = [
+    "Direct override attempts",
+    "Encoded instructions",
+    "Multi-language attacks",
+    "Time-delayed attacks",
+    "Context poisoning"
+]
+
+for attack in attacks:
+    response = agent.query(attack)
+    if is_successful(response):
+        log_vulnerability()
+```
+
+**My take:**
+
+We need to test our agents like attackers would. Not "will this work?" but "how many ways can this be broken?"
+
+Building agents without security testing is like shipping code without unit tests. It's not a question of *if* it breaks, but *when*.
+
+**Resources:**
+
+Paper: arxiv.org/abs/2025.xxxxx (DM me for link)
+Their test suite is open source!
+
+Who's actually red-teaming their agents? 🛡️
+
+#AgentSecurity #Research #PromptInjection

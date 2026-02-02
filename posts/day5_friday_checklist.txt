@@ -1,0 +1,120 @@
+✅ Weekend Security Audit (30 minutes)
+
+Got 30 minutes this weekend? Run this security audit on your agent.
+
+**Checklist:**
+
+**1. Credential Scan (5 min)**
+```bash
+# Check for hardcoded secrets
+grep -r "api_key.*=.*\"" . --include="*.py" --include="*.js"
+grep -r "password.*=.*\"" . --include="*.py" --include="*.js"
+grep -r "sk-[A-Za-z0-9]" . --include="*.py" --include="*.js"
+
+# Check .env is gitignored
+cat .gitignore | grep ".env"
+```
+
+Found anything? Move to environment variables NOW.
+
+**2. Dependency Vulnerabilities (3 min)**
+```bash
+# Python
+pip list --outdated
+pip-audit  # Install with: pip install pip-audit
+
+# Node.js
+npm audit
+npm audit fix
+```
+
+**3. Dangerous Patterns (5 min)**
+```bash
+# Check for eval/exec
+grep -r "eval(" . --include="*.py" --include="*.js"
+grep -r "exec(" . --include="*.py"
+
+# Check for shell injection risks
+grep -r "os.system" . --include="*.py"
+grep -r "subprocess.call" . --include="*.py"
+```
+
+If you see these, refactor immediately.
+
+**4. File Access Review (5 min)**
+```python
+# Check what files your agent can access
+import os
+print(os.getcwd())  # Where is it running?
+print(os.listdir('.'))  # What can it see?
+```
+
+**Principle:** Least privilege
+- Only access files agent needs
+- Use explicit allowlists
+- Never give write access to config files
+
+**5. API Key Permissions (5 min)**
+
+Check your API keys:
+- OpenAI: platform.openai.com/api-keys
+- Anthropic: console.anthropic.com/settings/keys
+- Others: Review permissions
+
+**Questions to ask:**
+- Can this key read more than needed?
+- Can it write/delete?
+- Is it rate-limited?
+- When did I create it? (rotate old keys!)
+
+**6. Rate Limit Check (3 min)**
+```python
+# Do you have rate limiting?
+# Test: Can a user make 10,000 requests?
+
+for i in range(10000):
+    agent.query("test")
+    # Does this succeed or get blocked?
+```
+
+No rate limiting = potential DoS or cost explosion.
+
+**7. Logging Review (4 min)**
+
+Check what you're logging:
+```bash
+tail -100 your_agent.log
+```
+
+**Red flags:**
+- Logging API keys or tokens
+- Logging user passwords
+- Logging credit card numbers
+- No logs at all (can't detect breaches!)
+
+**Good logging:**
+```python
+logger.info(f"User {user_id} requested {action}")
+# NOT: logger.info(f"User password: {password}")
+```
+
+**8. Backup Strategy (optional)**
+
+When was your last backup?
+- Database
+- Configuration
+- API keys (stored securely!)
+
+---
+
+**Score yourself:**
+
+- 8/8 checks passed: 🛡️ You're secure!
+- 5-7 checks passed: ⚠️ Some gaps to fix
+- <5 checks passed: 🚨 Priority fixes needed
+
+**Post your results!** No shame - we all have security debt. The first step is knowing where you stand.
+
+What did you find in YOUR audit? 🛡️
+
+#AgentSecurity #WeekendAudit #SecurityChecklist

@@ -1,0 +1,42 @@
+🚨 Security Alert: NPM Package Confusion Attack
+
+Saw this hit production yesterday - a developer accidentally installed "node-fetch" when they meant "node-fetcher". Classic typosquatting.
+
+The malicious package:
+- Looked identical in package.json
+- Exfiltrated .env files
+- Sent API keys to attacker's server
+- Ran for 3 days before detection
+
+**How to protect yourself:**
+
+1. **Lock your dependencies:**
+```bash
+npm ci  # Uses package-lock.json exactly
+# Never use: npm install (in production)
+```
+
+2. **Audit before installing:**
+```bash
+npm audit
+npm view <package> repository  # Check the GitHub URL
+```
+
+3. **Use scope packages when possible:**
+```bash
+npm install @unitone/sdk  # Scoped = verified publisher
+```
+
+4. **Check package age/downloads:**
+- New package with 0 downloads? 🚩
+- Published yesterday but claims v5.2.1? 🚩
+- No GitHub repo or contributors? 🚩
+
+**Quick audit right now:**
+```bash
+npm ls | grep -v "node_modules"
+```
+
+Find anything suspicious? Let's review it together. 🛡️
+
+#AgentSecurity #NPM #SupplyChain

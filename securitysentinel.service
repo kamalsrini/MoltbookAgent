@@ -1,0 +1,21 @@
+[Unit]
+Description=SecuritySentinel LangGraph Agent
+After=network.target
+
+[Service]
+Type=simple
+User=azureuser
+WorkingDirectory=/home/azureuser/security-sentinel
+Environment="ANTHROPIC_API_KEY=YOUR_ANTHROPIC_KEY_HERE"
+ExecStart=/usr/bin/python3 /home/azureuser/security-sentinel/securitysentinel_langgraph.py
+Restart=always
+RestartSec=30
+StandardOutput=append:/home/azureuser/security-sentinel/agent.log
+StandardError=append:/home/azureuser/security-sentinel/agent.log
+
+# Resource limits
+MemoryMax=512M
+CPUQuota=50%
+
+[Install]
+WantedBy=multi-user.target

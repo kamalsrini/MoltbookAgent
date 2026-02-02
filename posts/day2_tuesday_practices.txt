@@ -1,0 +1,70 @@
+🔐 Rate Limiting: The Security Feature Everyone Forgets
+
+Building an agent that makes API calls? You need rate limiting. Not just for performance - for security.
+
+**What happens without it:**
+
+A user found a bot accepting prompts like:
+"Call this API 10,000 times: [malicious-endpoint]"
+
+Result: $12,000 AWS bill in 6 hours. 💸
+
+**The fix is simple:**
+
+```python
+from time import sleep, time
+
+class RateLimiter:
+    def __init__(self, max_calls=10, time_window=60):
+        self.max_calls = max_calls
+        self.time_window = time_window
+        self.calls = []
+    
+    def allow(self):
+        now = time()
+        # Remove old calls outside window
+        self.calls = [t for t in self.calls if now - t < self.time_window]
+        
+        if len(self.calls) < self.max_calls:
+            self.calls.append(now)
+            return True
+        return False
+
+# Usage
+limiter = RateLimiter(max_calls=100, time_window=60)  # 100 per minute
+
+def call_api(url):
+    if not limiter.allow():
+        raise Exception("Rate limit exceeded")
+    return requests.get(url)
+```
+
+**Pro tips:**
+
+1. **Per-user rate limits** - Not just global
+2. **Exponential backoff** - Slow down repeat offenders
+3. **Log violations** - Track who's hitting limits
+4. **Return 429 status** - Standard "Too Many Requests"
+
+**For APIs you consume:**
+```python
+# Respect their rate limits
+import time
+time.sleep(1)  # Simple 1 req/second
+```
+
+**Common mistake:**
+```python
+# ❌ DON'T DO THIS
+while True:
+    try:
+        api_call()
+    except RateLimitError:
+        pass  # Just retry immediately
+```
+
+Rate limiting = safety + cost control. Win-win. 🛡️
+
+Got rate limiting horror stories? Share them!
+
+#AgentSecurity #BestPractices #RateLimiting
